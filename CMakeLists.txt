@@ -28,7 +28,7 @@ add_executable(
 	Source/Game.cpp
 	Source/Game.h
 	Source/Scene.h
- "Source/TestScene.h" "Source/Object.h" "Source/Object.cpp" "Source/ObjectRenderer.h" "Source/Player.h" "Source/Player.cpp" "Source/PhysicsSettings.h" "Source/PhysicsComponent.h" "Source/PhysicsComponent.cpp" "Source/ObjectTransform.h" "Source/ObjectCollisions.h" "Source/ObjectCollisions.cpp" "Source/ObjectHandler.h" "Source/ObjectHandler.cpp")
+ "Source/TestScene.h" "Source/Object.h" "Source/Object.cpp" "Source/ObjectRenderer.h" "Source/Player.h" "Source/Player.cpp" "Source/PhysicsSettings.h" "Source/PhysicsComponent.h" "Source/PhysicsComponent.cpp" "Source/ObjectTransform.h" "Source/ObjectCollisions.h" "Source/ObjectCollisions.cpp" "Source/ObjectHandler.h" "Source/ObjectHandler.cpp" "Source/PixelSimulation.h")
 
 # Target raylib
 target_link_libraries(Main PRIVATE raylib)

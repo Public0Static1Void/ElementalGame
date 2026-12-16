@@ -13,7 +13,8 @@
 // Inherits from public so it can use the Scene methods
 class TestScene : public Scene {
 public:
-	TestScene() : m_worldSimulation(40, 40, 10) {}
+	TestScene() : m_worldSimulation(240, 240, 2), m_worldRenderer(m_worldSimulation) {
+	}
 	~TestScene() override {
 	}
 
@@ -31,41 +32,70 @@ public:
 		m_objectHandler.SpawnPendingObjects();
 
 		PixelWorld::WorldBounds bounds = m_worldSimulation.GetBounds();
-		for (int j = 0; j < bounds.width; j++) {
-			m_worldSimulation.At(j, 9).material = PixelWorld::Material::SMOKE;
-		}
-		for (int i = 1; i < 4; i++) {
-			for (int j = 0; j < bounds.width; j++) {
-				m_worldSimulation.At(j, i).material = PixelWorld::Material::WATER;
+		int w = (int)bounds.width;
+		int h = (int)bounds.height;
+
+		// Sand block
+		for (int y = h / 20; y < h / 5; y++) {
+			for (int x = w / 10; x < w * 3 / 10; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::SAND;
 			}
 		}
-		for (int j = 0; j < bounds.width; j++) {
-			m_worldSimulation.At(j, 5).material = PixelWorld::Material::STONE;
-		}
-		for (int j = 4; j < bounds.width; j++) {
-			m_worldSimulation.At(j, 12).material = PixelWorld::Material::WOOD;
-		}
-		for (int i = 13; i < bounds.height; i++) {
-			for (int j = 7; j < bounds.width; j++) {
-				m_worldSimulation.At(j, i).material = PixelWorld::Material::WOOD;
+		// Stone ramp under the sand
+		for (int i = 0; i < w / 4; i++) {
+			for (int j = 0; j < 3; j++) {
+				m_worldSimulation.At(w / 10 + i, h * 3 / 10 + i / 2 + j).material = PixelWorld::Material::STONE;
 			}
 		}
 
-		m_worldSimulation.At(10, 16).material = PixelWorld::Material::FIRE;
+		// Pool: stone block, then water inside
+		for (int y = h * 7 / 10; y < h * 9 / 10; y++) {
+			for (int x = w / 10; x < w / 2; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::STONE;
+			}
+		}
+		for (int y = h * 7 / 10; y < h * 9 / 10 - 4; y++) {
+			for (int x = w / 10 + 4; x < w / 2 - 4; x++) {
+				bool isWater = y > h * 8 / 10;
+				m_worldSimulation.At(x, y).material = isWater ? PixelWorld::Material::WATER : PixelWorld::Material::NONE;
+			}
+		}
 
-		m_worldSimulation.At(5, 5).material = PixelWorld::Material::NONE;
+		// Water tank: stone block, then water inside
+		for (int y = h / 10; y < h * 3 / 10; y++) {
+			for (int x = w * 6 / 10; x < w * 9 / 10; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::STONE;
+			}
+		}
+		for (int y = h / 10; y < h * 3 / 10 - 4; y++) {
+			for (int x = w * 6 / 10 + 4; x < w * 9 / 10 - 4; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::WATER;
+			}
+		}
+		// Hole in the tank, so it drips on the house
+		for (int y = h * 3 / 10 - 4; y < h * 3 / 10; y++) {
+			m_worldSimulation.At(w * 3 / 4, y).material = PixelWorld::Material::NONE;
+		}
+
+		// Wooden house: wood block, then empty inside
+		for (int y = h / 2; y < h * 8 / 10; y++) {
+			for (int x = w * 6 / 10; x < w * 9 / 10; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::WOOD;
+			}
+		}
+		for (int y = h / 2 + 6; y < h * 8 / 10 - 6; y++) {
+			for (int x = w * 6 / 10 + 6; x < w * 9 / 10 - 6; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::NONE;
+			}
+		}
+
+		// Fire in the left wall of the house
+		m_worldSimulation.At(w * 6 / 10 + 3, h * 7 / 10).material = PixelWorld::Material::FIRE;
 
 		return true;
 	}
 
 	void Update(float deltaTime) override {
-		const auto& objects = m_objectHandler.GetObjects();
-		
-		CheckObjectCollisions(objects, deltaTime);
-
-		// Spawn the pending objects
-		m_objectHandler.SpawnPendingObjects();
-
 		// Update the world simulation
 		if (m_physics_timer < PhysicsSettings::PHYSICS_COOLDOWN)
 			m_physics_timer += deltaTime;
@@ -73,17 +103,28 @@ public:
 			m_worldSimulation.UpdateWorld(deltaTime);
 			m_physics_timer = 0;
 		}
+		return;
+
+		const auto& objects = m_objectHandler.GetObjects();
+		
+		CheckObjectCollisions(objects, deltaTime);
+
+		// Spawn the pending objects
+		m_objectHandler.SpawnPendingObjects();
+
+		
 		
 	}
 
 	void Render() {
 		DrawFPS(0, 0);
-
+		m_worldRenderer.Draw(m_worldSimulation);
+		return;
 		for (auto& ob : m_objectHandler.GetObjects()) {
 			ObjectRenderer::DrawObject(*ob);
 		}
 
-		WorldRenderer::DrawWorldSimulation(m_worldSimulation);
+		
 	}
 
 private:
@@ -91,6 +132,7 @@ private:
 	ObjectHandler m_objectHandler;
 
 	PixelWorld m_worldSimulation;
+	WorldRenderer m_worldRenderer;
 
 	float m_physics_timer = 0;
 
