@@ -61,6 +61,13 @@ public:
 			}
 		}
 
+		// A bit of oil at the bottom of the pool, it should rise above the water
+		for (int y = h * 9 / 10 - 8; y < h * 9 / 10 - 4; y++) {
+			for (int x = w / 10 + 4; x < w / 2 - 4; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::OIL;
+			}
+		}
+
 		// Water tank: stone block, then water inside
 		for (int y = h / 10; y < h * 3 / 10; y++) {
 			for (int x = w * 6 / 10; x < w * 9 / 10; x++) {
@@ -70,6 +77,13 @@ public:
 		for (int y = h / 10; y < h * 3 / 10 - 4; y++) {
 			for (int x = w * 6 / 10 + 4; x < w * 9 / 10 - 4; x++) {
 				m_worldSimulation.At(x, y).material = PixelWorld::Material::WATER;
+			}
+		}
+
+		// Oil in the left half of the tank
+		for (int y = h / 10; y < h * 3 / 10 - 4; y++) {
+			for (int x = w * 6 / 10 + 4; x < w * 3 / 4; x++) {
+				m_worldSimulation.At(x, y).material = PixelWorld::Material::OIL;
 			}
 		}
 		// Hole in the tank, so it drips on the house
@@ -97,11 +111,9 @@ public:
 
 	void Update(float deltaTime) override {
 		// Update the world simulation
-		if (m_physics_timer < PhysicsSettings::PHYSICS_COOLDOWN)
-			m_physics_timer += deltaTime;
-		else {
-			m_worldSimulation.UpdateWorld(deltaTime);
-			m_physics_timer = 0;
+		const int STEPS = 2;
+		for (int i = 0; i < STEPS; i++) {
+			m_worldSimulation.UpdateWorld(deltaTime / STEPS);
 		}
 		return;
 

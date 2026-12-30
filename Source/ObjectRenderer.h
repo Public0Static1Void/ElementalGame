@@ -50,7 +50,7 @@ public:
 		PixelWorld::WorldBounds bounds = pixelWorld.GetBounds();
 		for (size_t y = 0; y < bounds.height; y++) {
 			for (size_t x = 0; x < bounds.width; x++) {
-				m_pixelColors[y * bounds.width + x] = colors[pixelWorld.At(x, y).material];
+				m_pixelColors[y * bounds.width + x] = pixelWorld.GetData(pixelWorld.At(x, y).material).color;
 			}
 		}
 
